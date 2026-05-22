@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You Choose: The Decision Game</title>
+    <style>
+        :root {
+            --bg: #f5f0eb;
+            --card-bg: #ffffff;
+            --primary: #4a6fa5;
+            --primary-dark: #34517d;
+            --accent-green: #4caf84;
+            --accent-red: #e07b6c;
+            --accent-yellow: #e0b65c;
+            --accent-neutral: #8c8c8c;
+            --text: #2c2c2c;
+            --text-light: #5a5a5a;
+            --shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-main: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+            --font-heading: 'Georgia', 'Times New Roman', serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, #e8e0d8 0%, #f0ebe3 30%, #e5ddf5 60%, #dce8f5 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(74, 111, 165, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 85% 70%, rgba(76, 175, 132, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(224, 182, 92, 0.04) 0%, transparent 60%);
+            animation: bgShift 20s ease-in-out infinite;
+        }
+
+        @keyframes bgShift {
+            0%,
+            100% {
+                opacity: 0.7;
+            }
+            25% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+            75% {
+                opacity: 0.9;
+            }
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: all var(--transition);
+            min-height: 500px;
+        }
+
+        .game-header {
+            background: linear-gradient(135deg, #4a6fa5 0%, #3d5d8a 100%);
+            color: #fff;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .game-header .score-display {
+            font-weight: 700;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+        .game-header .progress-text {
+            opacity: 0.9;
+            font-size: 0.85rem;
+        }
+        .progress-bar-outer {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background: #fff;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .timer-container {
+            width: 100%;
+            height: 5px;
+            background: #e8e8e8;
+            position: relative;
+        }
+        .timer-bar {
+            height: 100%;
+            background: var(--accent-green);
+            transition: width 0.1s linear, background 0.5s ease;
+            border-radius: 0 3px 3px 0;
+        }
+        .timer-bar.warning {
+            background: var(--accent-yellow);
+        }
+        .timer-bar.danger {
+            background: var(--accent-red);
+            animation: pulse 0.6s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        .timer-text {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            padding: 4px 0;
+            font-weight: 600;
+        }
+
+        .screen {
+            display: none;
+            padding: 28px 24px 24px;
+            animation: fadeSlideIn 0.4s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cover-icon {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .cover-title {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            text-align: center;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+        .cover-subtitle {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        .cover-details {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+        .cover-details span {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 28px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: all var(--transition);
+            text-align: center;
+            font-family: var(--font-main);
+            outline: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(74, 111, 165, 0.35);
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 6px 20px rgba(74, 111, 165, 0.45);
+            transform: translateY(-2px);
+        }
+        .btn-large {
+            padding: 16px 36px;
+            font-size: 1.15rem;
+            border-radius: 36px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+        .btn-outline:hover {
+            background: rgba(74, 111, 165, 0.06);
+        }
+        .btn-center {
+            display: block;
+            margin: 16px auto;
+            width: fit-content;
+        }
+
+        .scenario-badge {
+            display: inline-block;
+            background: #eef3fa;
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .scenario-title {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            color: var(--text);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .scenario-text {
+            font-size: 1.05rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            padding: 16px 18px;
+            background: #fafaf8;
+            border-left: 4px solid var(--primary);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            line-height: 1.7;
+            font-style: italic;
+        }
+        .stop-reminder {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            justify-content: center;
+        }
+        .stop-letter {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.9rem;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .stop-s {
+            background: #e07b6c;
+        }
+        .stop-t {
+            background: #e0b65c;
+        }
+        .stop-o {
+            background: #4a9ec4;
+        }
+        .stop-p {
+            background: #4caf84;
+        }
+        .stop-label {
+            font-size: 0.7rem;
+            text-align: center;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+        .stop-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+
+        .choices-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 18px;
+            border-radius: var(--radius-sm);
+            border: 2px solid #e0dcd6;
+            background: #fdfcfb;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.95rem;
+            font-family: var(--font-main);
+            transition: all var(--transition);
+            color: var(--text);
+            position: relative;
+        }
+        .choice-btn:hover {
+            border-color: var(--primary);
+            background: #f6f9fd;
+            box-shadow: 0 3px 12px rgba(74, 111, 165, 0.1);
+            transform: translateX(3px);
+        }
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+        .choice-btn .choice-letter {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #eef3fa;
+            text-align: center;
+            line-height: 28px;
+            font-weight: 700;
+            margin-right: 10px;
+            color: var(--primary-dark);
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .choice-btn.disabled {
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .overlay-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.25s ease;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .overlay-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 28px 24px 22px;
+            max-width: 520px;
+            width: 90%;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .overlay-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 8px;
+        }
+        .overlay-label {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.4px;
+            margin-bottom: 10px;
+        }
+        .label-system1 {
+            background: #fde8e5;
+            color: #c0392b;
+        }
+        .label-system2 {
+            background: #e4f5ec;
+            color: #1e7a45;
+        }
+        .label-neutral {
+            background: #fef9ef;
+            color: #8a6d20;
+        }
+        .label-timeout {
+            background: #f0f0f0;
+            color: #666;
+        }
+        .overlay-insight {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin: 10px 0 16px;
+            line-height: 1.6;
+            padding: 0 8px;
+        }
+        .overlay-points {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+        }
+        .points-positive {
+            color: #1e7a45;
+        }
+        .points-negative {
+            color: #c0392b;
+        }
+        .points-zero {
+            color: #888;
+        }
+
+        .final-result {
+            text-align: center;
+        }
+        .final-emoji {
+            font-size: 5rem;
+            margin-bottom: 8px;
+        }
+        .final-title {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+        .final-score {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+        .final-breakdown {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 16px 0;
+        }
+        .breakdown-item {
+            background: #fafaf8;
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            text-align: center;
+            min-width: 80px;
+            flex: 1 1 100px;
+        }
+        .breakdown-number {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+        .breakdown-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .reflection-box {
+            width: 100%;
+            min-height: 90px;
+            border: 2px solid #e0dcd6;
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            font-family: var(--font-main);
+            font-size: 0.9rem;
+            resize: vertical;
+            margin: 12px 0;
+            transition: border-color var(--transition);
+            background: #fdfcfb;
+        }
+        .reflection-box:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.08);
+        }
+        .reflection-label {
+            font-weight: 600;
+            color: var(--text);
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+
+        .review-list {
+            text-align: left;
+            margin: 12px 0;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .review-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0ece6;
+            font-size: 0.85rem;
+        }
+        .review-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .dot-green {
+            background: #4caf84;
+        }
+        .dot-yellow {
+            background: #e0b65c;
+        }
+        .dot-red {
+            background: #e07b6c;
+        }
+        .dot-gray {
+            background: #bbb;
+        }
+
+
+        .cover-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cover-icon {
+  font-size: 4.5rem;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+}
+
+.cover-title {
+  font-family: var(--font-heading);
+  font-size: 2.4rem;
+  line-height: 1.2;
+  color: var(--primary-dark);
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.cover-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-light);
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+
+.cover-divider {
+  width: 60px;
+  height: 3px;
+  background: var(--primary);
+  margin: 16px auto 20px auto;
+  border-radius: 2px;
+  opacity: 0.7;
+}
+
+.cover-info-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 32px;
+  margin: 10px 0 20px;
+}
+
+.cover-info-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.cover-info-item span:first-child {
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.cover-meta {
+  background: #f9f8f6;
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin: 20px 0 24px;
+  width: 100%;
+  max-width: 360px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.cover-meta .meta-label {
+  font-weight: 700;
+  color: var(--primary-dark);
+  display: block;
+  margin-top: 10px;
+}
+
+.cover-meta .meta-value {
+  color: var(--text);
+}
+
+.cover-meta .meta-value i {
+  font-style: italic;
+  color: var(--text-light);
+}
+
+.start-btn {
+  margin-top: 8px;
+}
+
+        @media (max-width: 600px) {
+            .cover-title {
+                font-size: 1.6rem;
+            }
+            .scenario-title {
+                font-size: 1.15rem;
+            }
+            .scenario-text {
+                font-size: 0.95rem;
+                padding: 12px 14px;
+            }
+            .choice-btn {
+                font-size: 0.88rem;
+                padding: 12px 14px;
+            }
+            .btn-large {
+                padding: 14px 28px;
+                font-size: 1rem;
+            }
+            .game-header {
+                font-size: 0.78rem;
+                padding: 10px 16px;
+            }
+            .screen {
+                padding: 18px 14px 16px;
+            }
+            .overlay-card {
+                padding: 20px 16px 18px;
+            }
+            .final-score {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="appContainer">
+        <div class="game-header" id="gameHeader" style="display:none;">
+            <span class="progress-text" id="progressText">Scenario 1 of 12</span>
+            <span class="score-display" id="scoreDisplay">🏆 0 pts</span>
+        </div>
+        <div class="progress-bar-outer" id="progressBarOuter" style="display:none;">
+            <div class="progress-bar-inner" id="progressBarInner" style="width:0%;"></div>
+        </div>
+        <div class="timer-container" id="timerContainer" style="display:none;">
+            <div class="timer-bar" id="timerBar" style="width:100%;"></div>
+        </div>
+        <div class="timer-text" id="timerText" style="display:none;">⏱ 25s</div>
+
+        <!-- Cover Screen -->
+        <div class="screen active" id="screenCover">
+  <div class="cover-wrapper">
+    <div class="cover-icon">🧠</div>
+    <h1 class="cover-title">You Choose:<br>The Decision Game</h1>
+    <p class="cover-subtitle">An Interactive Educational Psychology Game</p>
+    <div class="cover-divider"></div>
+
+    <div class="cover-info-grid">
+      <div class="cover-info-item">
+        <span>🎯</span> <span>Target Age:</span> 10–12 years
+      </div>
+      <div class="cover-info-item">
+        <span>⏳</span> <span>Playtime:</span> 5–10 minutes
+      </div>
+      <div class="cover-info-item">
+        <span>📋</span> <span>Scenarios:</span> 12 situations
+      </div>
+      <div class="cover-info-item">
+        <span>🏅</span> <span>Goal:</span> Become a <strong>Wise Decision Maker</strong>
+      </div>
+    </div>
+
+    <div class="cover-meta">
+      <span class="meta-label">👥 Group Members</span>
+      <span class="meta-value"><i>Zehra Raheem</i> &nbsp;|&nbsp; <i>Mahnoor Imam</i> &nbsp;|&nbsp; <i>Dua Rafique</i></span>
+
+      <span class="meta-label">👨‍🏫 Instructor</span>
+      <span class="meta-value"><i>Dr. Maroof Bin Rauf</i></span>
+
+      <span class="meta-label">📘 Course</span>
+      <span class="meta-value"><i>Educational Psychology (521)</i></span>
+    </div>
+
+    <button class="btn btn-primary btn-large btn-center start-btn" onclick="startGame()">
+      ▶ &nbsp;Start the Game
+    </button>
+    <p style="font-size:0.75rem; color:#aaa; margin-top:12px;">
+      Learn how your mind makes decisions!
+    </p>
+  </div>
+</div>
+
+        <!-- Instructions Screen -->
+        <div class="screen" id="screenInstructions">
+            <h2 style="text-align:center;font-family:var(--font-heading);color:var(--primary-dark);">📋 How to Play</h2>
+            <div style="max-width:500px;margin:0 auto;">
+                <p style="margin-bottom:12px;">You'll face <strong>12 realistic scenarios</strong>. For each one:</p>
+                <ol style="padding-left:20px;line-height:2;margin-bottom:16px;">
+                    <li><strong>Read</strong> the situation carefully</li>
+                    <li>Use the <strong>STOP</strong> model:
+                        <span style="color:#e07b6c;">Stop</span> •
+                        <span style="color:#e0b65c;">Think</span> •
+                        <span style="color:#4a9ec4;">Options</span> •
+                        <span style="color:#4caf84;">Pick</span>
+                    </li>
+                    <li>Choose your response <strong>within 25 seconds</strong></li>
+                    <li>See the consequence &amp; psychology insight</li>
+                </ol>
+                <p style="margin-bottom:12px;"><strong>Scoring:</strong></p>
+                <p>🟢 <strong>+10</strong> – Reflective (System 2) wise choice</p>
+                <p>🟡 <strong>+5</strong> – Neutral, okay choice</p>
+                <p>🔴 <strong>-5</strong> – Impulsive (System 1) poor choice</p>
+                <p>⚪ <strong>0</strong> – Ran out of time</p>
+                <p style="margin-top:12px;font-weight:600;">Score <strong>70%+</strong> to earn the 🏅 Wise Decision Maker badge!</p>
+            </div>
+            <button class="btn btn-primary btn-large btn-center" onclick="startScenarios()">
+                👍 &nbsp;I'm Ready!
+            </button>
+        </div>
+
+        <!-- Scenario Screen -->
+        <div class="screen" id="screenScenario">
+            <span class="scenario-badge" id="scenarioBadge">Scenario 1 of 12</span>
+            <h3 class="scenario-title" id="scenarioTitle"></h3>
+            <div class="scenario-text" id="scenarioText"></div>
+            <div class="stop-reminder">
+                <div class="stop-item"><div class="stop-letter stop-s">S</div><span class="stop-label">Stop</span></div>
+                <div class="stop-item"><div class="stop-letter stop-t">T</div><span class="stop-label">Think</span></div>
+                <div class="stop-item"><div class="stop-letter stop-o">O</div><span class="stop-label">Options</span></div>
+                <div class="stop-item"><div class="stop-letter stop-p">P</div><span class="stop-label">Pick</span></div>
+            </div>
+            <div class="choices-container" id="choicesContainer"></div>
+        </div>
+
+        <!-- Final Screen -->
+        <div class="screen" id="screenFinal">
+            <div class="final-result">
+                <div class="final-emoji" id="finalEmoji"></div>
+                <h2 class="final-title" id="finalTitle"></h2>
+                <div class="final-score" id="finalScoreText"></div>
+                <p id="finalMessage" style="color:var(--text-light);margin-bottom:14px;"></p>
+                <div class="final-breakdown" id="finalBreakdown"></div>
+                <div class="review-list" id="reviewList"></div>
+                <label class="reflection-label" for="reflectionInput">🤔 Reflection: Which decision was hardest? Why?</label>
+                <textarea class="reflection-box" id="reflectionInput" placeholder="Take a moment to think about your choices... This helps build metacognition!"></textarea>
+                <button class="btn btn-primary btn-center" onclick="restartGame()">🔄 Play Again</button>
+                <button class="btn btn-outline btn-center" onclick="showCoverScreen()" style="margin-top:6px;">🏠 Back to Start</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlayContainer"></div>
+
+    <script>
+        // ──────────────────────────────────────
+        // SCENARIOS DATA (12 scenarios)
+        // ──────────────────────────────────────
+        const scenarios = [
+            {
+                id: 1,
+                title: 'The Candy Aisle',
+                text: 'You\'re at the corner store with your friend after school. You notice your friend quietly slip a candy bar into their pocket without paying. They grin and whisper, "Don\'t worry about it — everyone does it." What do you do?',
+                choices: [
+                    { label: 'Smile and ignore it — not your problem.', points: -5, thinkingType: 'system1', insight: 'This is a <strong>System 1 (impulsive)</strong> response. Avoiding the situation feels easier in the moment, but ignoring dishonest behavior can normalize it. A reflective pause could lead to a better outcome.', emoji: '😶', consequence: 'Your friend thinks stealing is okay. The shopkeeper notices later and reviews security footage.' },
+                    { label: 'Take a candy bar too — if they\'re doing it, why not?', points: -5, thinkingType: 'system1', insight: 'This is <strong>System 1 (impulsive)</strong> thinking — following peer behavior without reflection. Impulsive decisions often lead to regret and can escalate situations.', emoji: '😰', consequence: 'You both get caught. The shopkeeper calls your parents and the school.' },
+                    { label: 'Quietly tell your friend it\'s wrong and suggest they put it back or pay.', points: 10, thinkingType: 'system2', insight: 'This is <strong>System 2 (reflective)</strong> thinking. You paused, evaluated the ethical implications, and chose a principled response. This builds integrity and leadership.', emoji: '💪', consequence: 'Your friend hesitates but eventually puts the candy back. They respect your honesty, even if they feel awkward.' },
+                    { label: 'Loudly announce what they did so they learn a lesson.', points: 5, thinkingType: 'neutral', insight: 'This is a <strong>mixed</strong> response. While you recognized the wrongdoing, publicly shaming someone can damage relationships. A private conversation is usually more effective.', emoji: '😬', consequence: 'Your friend feels humiliated and angry. The shopkeeper appreciates your honesty but the situation becomes tense.' },
+                ],
+            },
+            {
+                id: 2,
+                title: 'The Lost Wallet',
+                text: 'While walking home, you spot a wallet on the pavement. You pick it up and find ₹500 inside along with an ID card. No one else is around. What do you do?',
+                choices: [
+                    { label: 'Keep the money and toss the wallet — finders keepers!', points: -5, thinkingType: 'system1', insight: 'A <strong>System 1 (impulsive)</strong> choice driven by immediate desire. The emotional pull of "free money" overrides ethical reasoning and empathy for the owner.', emoji: '🫣', consequence: 'You enjoy the money briefly but feel guilty later. The owner, an elderly person, struggles to pay for their medicine that week.' },
+                    { label: 'Take the money but mail the ID card back anonymously.', points: 5, thinkingType: 'neutral', insight: 'A <strong>partially reflective</strong> choice. Returning the ID is good, but keeping the money still harms the owner. True integrity means doing the right thing completely.', emoji: '🤔', consequence: 'The owner gets their ID back but is still upset about the lost money needed for essentials.' },
+                    { label: 'Look for contact info on the ID and return everything intact.', points: 10, thinkingType: 'system2', insight: 'This is <strong>System 2 (reflective)</strong> thinking. You considered the owner\'s perspective, empathized, and made an ethical choice. This builds trust and good character.', emoji: '😊', consequence: 'The grateful owner thanks you warmly and insists on giving you a small reward. You feel genuinely proud of yourself.' },
+                    { label: 'Leave the wallet where it is — not your responsibility.', points: 0, thinkingType: 'neutral', insight: 'A <strong>passive</strong> choice. While you didn\'t do anything wrong, you also missed an opportunity to help someone. Sometimes inaction has consequences too.', emoji: '😐', consequence: 'Someone else finds the wallet later, but the money is already gone. The owner never recovers it.' },
+                ],
+            },
+            {
+                id: 3,
+                title: 'Skipping Class',
+                text: 'Your friends are excitedly planning to skip the next period (Math class) to hang out behind the sports shed. They say, "Come on, it\'s just one class — the teacher won\'t even notice!" What do you do?',
+                choices: [
+                    { label: 'Go with them — you don\'t want to be left out.', points: -5, thinkingType: 'system1', insight: 'A <strong>System 1 (impulsive)</strong> choice driven by fear of missing out and peer pressure. The desire to belong can override rational thinking about consequences.', emoji: '😟', consequence: 'The teacher does notice and marks everyone absent. You miss an important lesson and get detention.' },
+                    { label: 'Make an excuse to delay and then quietly head to class.', points: 5, thinkingType: 'neutral', insight: 'A <strong>moderately reflective</strong> choice. You avoided direct confrontation but still made the right decision. However, being more assertive about your values is a skill worth building.', emoji: '🙂', consequence: 'You attend class and don\'t get in trouble, but your friends feel you were evasive.' },
+                    { label: 'Say, "I\'d rather go to class — but let\'s hang out after school instead."', points: 10, thinkingType: 'system2', insight: 'A <strong>System 2 (reflective)</strong> choice. You stood your ground respectfully and offered a positive alternative. This shows leadership and emotional intelligence.', emoji: '🌟', consequence: 'One friend actually joins you for class. The others respect your decision, and you all meet up later.' },
+                    { label: 'Tell the teacher immediately that your friends are planning to skip.', points: 0, thinkingType: 'neutral', insight: 'A <strong>hasty</strong> choice that, while honest, bypasses the chance to resolve things among peers first. Reflective thinking includes considering the best approach, not just the "right" one.', emoji: '😕', consequence: 'Your friends get in serious trouble and feel betrayed. They stop trusting you.' },
+                ],
+            },
+            {
+                id: 4,
+                title: 'The Test Opportunity',
+                text: 'During a major test, the student next to you has left their answer sheet clearly visible. You\'ve been struggling with one particular question worth a lot of marks. The teacher is busy at their desk. What do you do?',
+                choices: [
+                    { label: 'Quickly glance at their answer — just this once.', points: -5, thinkingType: 'system1', insight: 'A <strong>System 1 (impulsive)</strong> choice. The immediate temptation overrides your long-term values. Cheating may solve a short-term problem but erodes self-respect and real learning.', emoji: '😳', consequence: 'The teacher looks up and catches you glancing. You receive a zero on the test and a note home.' },
+                    { label: 'Focus on your own paper and do your best honestly.', points: 10, thinkingType: 'system2', insight: 'A <strong>System 2 (reflective)</strong> choice. You prioritized integrity and genuine learning over a quick shortcut. This builds real competence and self-confidence.', emoji: '🎓', consequence: 'You may not get a perfect score, but you earn your grade honestly. Your teacher notices your integrity and you feel proud of your effort.' },
+                    { label: 'Cover your paper so you\'re not tempted and take deep breaths.', points: 10, thinkingType: 'system2', insight: 'Excellent <strong>System 2 (reflective)</strong> strategy! You recognized the temptation and proactively removed it. This is metacognition in action — managing your own thinking.', emoji: '🧘', consequence: 'You stay calm, focus on what you know, and complete the test with a clear conscience.' },
+                    { label: 'Whisper to the other student to cover their paper.', points: 5, thinkingType: 'neutral', insight: 'A <strong>helpful</strong> impulse, but whispering during a test could get both of you in trouble. A better approach might be to quietly signal or tell the teacher after the test.', emoji: '🤫', consequence: 'The teacher hears whispering and warns both of you. The other student is annoyed.' },
+                ],
+            },
+            {
+                id: 5,
+                title: 'The Group Chat Message',
+                text: 'You see a mean meme about a classmate being shared in your friend group\'s online chat. People are adding laughing emojis. The classmate isn\'t in the group and doesn\'t know. What do you do?',
+                choices: [
+                    { label: 'Add a laughing emoji too — it\'s just a joke.', points: -5, thinkingType: 'system1', insight: 'A <strong>System 1 (impulsive)</strong> response. Joining in without thinking can normalize cyberbullying. What feels like "just a joke" can deeply hurt someone.', emoji: '😔', consequence: 'The meme spreads further. The targeted classmate eventually sees it and feels humiliated and isolated.' },
+                    { label: 'Stay silent and ignore it — you don\'t want to cause drama.', points: 0, thinkingType: 'neutral', insight: 'A <strong>passive</strong> response. While you didn\'t participate, silence can be seen as approval. Bystanders have power to change the dynamic.', emoji: '😶', consequence: 'The bullying continues unchecked. The targeted classmate suffers in silence, feeling like no one cares.' },
+                    { label: 'Type: "Hey, this isn\'t cool. How would you feel if this was about you?"', points: 10, thinkingType: 'system2', insight: 'A courageous <strong>System 2 (reflective)</strong> choice. You empathized with the victim, evaluated the harm, and spoke up constructively. This is real leadership.', emoji: '🛡️', consequence: 'Some friends initially push back, but a couple quietly agree with you. The meme stops being shared in your group.' },
+                    { label: 'Screenshot it and send it to the targeted classmate so they know.', points: -5, thinkingType: 'system1', insight: 'While your intention might be to inform, this <strong>impulsive</strong> action could cause more pain. A reflective approach would be to stop the bullying first, then consider if the person needs to know.', emoji: '💔', consequence: 'The classmate is devastated to see the meme. They feel even more hurt knowing so many people saw it.' },
+                ],
+            },
+            {
+                id: 6,
+                title: 'Homework vs. Video Games',
+                text: 'You have a big assignment due tomorrow that you haven\'t started yet. Your best friend just invited you to an online gaming session, and your favorite game has a special event tonight. What do you do?',
+                choices: [
+                    { label: 'Join the game — you can do the homework later tonight.', points: -5, thinkingType: 'system1', insight: 'A <strong>System 1 (impulsive)</strong> choice driven by immediate gratification. "Later tonight" often becomes "too tired" or "not enough time." This pattern leads to chronic stress.', emoji: '🎮', consequence: 'You play for hours, then rush through your homework at midnight. The quality is poor, and you\'re exhausted the next day.' },
+                    { label: 'Tell your friend you\'ll join after finishing the assignment.', points: 10, thinkingType: 'system2', insight: 'A <strong>System 2 (reflective)</strong> choice. You balanced priorities, delayed gratification, and made a plan. This is executive function in action — managing impulses for long-term benefit.', emoji: '📚', consequence: 'You finish your homework with quality, then join the game feeling relaxed and accomplished. Your friend understands.' },
+                    { label: 'Skip the game entirely and do homework — fun can wait.', points: 5, thinkingType: 'neutral', insight: 'A <strong>responsible</strong> choice, though a bit rigid. Balancing work AND fun is an important life skill. You don\'t always have to sacrifice enjoyment to be responsible.', emoji: '✅', consequence: 'Your homework is excellent, but you feel a bit left out when your friend tells you about the fun event.' },
+                    { label: 'Lie to your friend that you\'re sick so you can do homework guilt-free.', points: -5, thinkingType: 'system1', insight: 'An <strong>impulsive</strong> solution that uses dishonesty to avoid a difficult conversation. Honest communication builds stronger relationships.', emoji: '🤥', consequence: 'Your friend finds out you were fine and feels hurt that you lied. Trust is damaged.' },
+                ],
+            },
+            {
+                id: 7,
+                title: 'The Report Card',
+                text: 'You received a disappointing grade on your report card in a subject your parents really care about. They\'ll be asking to see it tonight. You know they\'ll be upset. What do you do?',
+                choices: [
+                    { label: 'Hide the report card and say you haven\'t received it yet.', points: -5, thinkingType: 'system1', insight: 'A <strong>System 1 (impulsive)</strong> choice based on fear. Avoidance may delay discomfort but creates bigger problems. Dishonesty damages trust, which is hard to rebuild.', emoji: '🙈', consequence: 'Your parents eventually find out from the school portal. They\'re more upset about the lie than the grade.' },
+                    { label: 'Show them the report card and explain what you\'ll do to improve.', points: 10, thinkingType: 'system2', insight: 'A mature <strong>System 2 (reflective)</strong> choice. You accepted reality, planned for improvement, and showed accountability. This builds resilience and problem-solving skills.', emoji: '💬', consequence: 'Your parents appreciate your honesty and work with you to create a study plan. They\'re proud of your maturity.' },
+                    { label: 'Blame the teacher for unfair grading.', points: -5, thinkingType: 'system1', insight: 'An <strong>impulsive</strong> defensive reaction. Shifting blame prevents real learning from the experience. Taking ownership is the first step to improvement.', emoji: '😤', consequence: 'Your parents call the school, and it becomes clear the grade was fair. You lose credibility.' },
+                    { label: 'Show them but focus only on your good grades in other subjects.', points: 5, thinkingType: 'neutral', insight: 'A <strong>partially honest</strong> approach. While you didn\'t lie, deflecting attention from problems prevents addressing them. Balanced honesty is key.', emoji: '🤷', consequence: 'Your parents eventually notice the low grade and feel you were trying to distract them. They wish you\'d been more upfront.' },
+                ],
+            },
+            {
+                id: 8,
+                title: 'Standing Up',
+                text: 'During recess, you see a group of older students teasing and pushing a shy classmate. The classmate looks scared and is about to cry. Other kids are watching but no one is stepping in. What do you do?',
+                choices: [
+                    { label: 'Walk away — it\'s not your fight and you might become a target.', points: -5, thinkingType: 'system1', insight: 'A <strong>System 1 (fear-driven)</strong> response. Self-preservation is natural, but communities suffer when bystanders don\'t act. There are safe ways to help.', emoji: '😞', consequence: 'The bullying continues. The shy classmate feels completely alone and dreads coming to school.' },
+                    { label: 'Find a teacher or adult immediately and report what\'s happening.', points: 10, thinkingType: 'system2', insight: 'A smart <strong>System 2 (reflective)</strong> choice. You recognized the seriousness, assessed your ability to intervene safely, and sought appropriate help. This protects everyone.', emoji: '🏃', consequence: 'A teacher arrives quickly and stops the bullying. The shy classmate is grateful someone cared enough to get help.' },
+                    { label: 'Shout loudly at the bullies to stop and stand between them and the victim.', points: 5, thinkingType: 'neutral', insight: 'A <strong>brave</strong> but risky move. While your heart is in the right place, direct confrontation with older bullies could escalate danger. Sometimes the wisest courage is strategic.', emoji: '🦁', consequence: 'The bullies back off momentarily but mock you too. A teacher hears the commotion and intervenes.' },
+                    { label: 'Record a video on your phone to post online later.', points: -5, thinkingType: 'system1', insight: 'An <strong>impulsive</strong> choice that prioritizes spectacle over helping. Recording instead of acting can make you part of the problem, and posting it could further harm the victim.', emoji: '📱', consequence: 'The video spreads, humiliating the victim further. The school investigates and you face consequences for recording without consent.' },
+                ],
+            },
+            {
+                id: 9,
+                title: 'The Sleepover Dare',
+                text: 'At a sleepover, a friend dares you to prank‑call a strict teacher at midnight and hang up. Everyone is laughing and egging you on. You know it’s wrong but don’t want to be called a chicken. What do you do?',
+                choices: [
+                    { label: 'Go ahead — it’s just one call, and it’ll be funny.', points: -5, thinkingType: 'system1', insight: 'An <strong>impulsive (System 1)</strong> choice driven by peer pressure and the desire to fit in. Even “small” pranks can have real consequences and hurt others.', emoji: '📞', consequence: 'The teacher recognizes the number, calls your parents, and you lose phone privileges for a week. The trust is broken.' },
+                    { label: 'Suggest a different, harmless prank that doesn’t involve anyone outside the group.', points: 10, thinkingType: 'system2', insight: 'Excellent <strong>System 2</strong> thinking. You found a creative way to have fun without crossing ethical lines. This is leadership — influencing the group in a positive direction.', emoji: '💡', consequence: 'The group agrees and you all end up laughing even more. Your friends respect your cleverness.' },
+                    { label: 'Refuse and say, “I don’t want to get in trouble — count me out.”', points: 5, thinkingType: 'neutral', insight: 'A <strong>sensible</strong> boundary, but you could use this moment to lead the group toward better choices, not just step away.', emoji: '🚫', consequence: 'The others still make the call. You feel relieved you weren’t part of it, but they tease you a little.' },
+                    { label: 'Pretend to make the call but actually call your own voicemail.', points: 0, thinkingType: 'neutral', insight: 'This <strong>avoids</strong> the problem but doesn’t address the peer pressure directly. Deception, even small, can complicate friendships.', emoji: '😏', consequence: 'The group finds out you faked it and thinks you’re dishonest. The original problem — the bad dare — is still there for next time.' },
+                ],
+            },
+            {
+                id: 10,
+                title: 'The Homework Copy',
+                text: 'A classmate who never does their own work begs you to share your completed homework so they can copy it “just this once.” They promise you can copy theirs next time. You worked hard on this assignment. What do you do?',
+                choices: [
+                    { label: 'Give it to them — they’re your friend and they’ll owe you one.', points: -5, thinkingType: 'system1', insight: 'An <strong>impulsive</strong> decision. Helping someone cheat prevents them from learning and can get both of you in serious trouble. True friends help each other learn, not cheat.', emoji: '📝', consequence: 'The teacher notices identical answers. Both of you get a zero and a warning. Your friend still doesn’t understand the material.' },
+                    { label: 'Refuse firmly and offer to study with them instead.', points: 10, thinkingType: 'system2', insight: 'A <strong>System 2</strong> choice. You protected your own integrity and offered genuine support. This is how healthy friendships grow — through honesty and real help.', emoji: '🤝', consequence: 'Your friend is initially annoyed but later grateful. You study together, and they start improving.' },
+                    { label: 'Let them see just one part to get started, but not the whole thing.', points: 5, thinkingType: 'neutral', insight: 'A <strong>gray area</strong>. You meant well, but once the boundary is blurred, it can lead to more cheating. Better to offer help without sharing answers directly.', emoji: '🫤', consequence: 'Your classmate copies more than you intended. You feel uneasy, and the teacher suspects something.' },
+                    { label: 'Lie and say you didn’t do the homework either.', points: -5, thinkingType: 'system1', insight: 'An <strong>impulsive</strong> lie to avoid conflict. Dishonesty creates a web of untruths that can backfire later.', emoji: '🤥', consequence: 'Your friend later sees your graded homework and feels deceived. They stop trusting you.' },
+                ],
+            },
+            {
+                id: 11,
+                title: 'The Borrowed Item',
+                text: 'You borrowed your sibling’s expensive headphones without asking and accidentally broke them. They don’t know yet, and you could hide the damage or blame it on something else. What do you do?',
+                choices: [
+                    { label: 'Hide the headphones and pretend you never took them.', points: -5, thinkingType: 'system1', insight: 'An <strong>impulsive</strong> fear response. Covering up mistakes often makes the situation worse and damages relationships for a long time.', emoji: '🙈', consequence: 'Your sibling eventually discovers the broken headphones and figures out it was you. They feel betrayed and angry.' },
+                    { label: 'Tell your sibling honestly, apologize, and offer to replace or fix them.', points: 10, thinkingType: 'system2', insight: 'A brave <strong>System 2</strong> choice. Taking responsibility, even when it’s hard, builds trust and shows maturity. People respect honesty more than perfection.', emoji: '🩹', consequence: 'Your sibling is upset but appreciates your honesty. You work out a plan to earn money and replace them. Your relationship grows stronger.' },
+                    { label: 'Blame it on a younger cousin or pet.', points: -5, thinkingType: 'system1', insight: 'An <strong>impulsive</strong> attempt to escape blame that involves dishonesty and hurts an innocent person. This is a double wrong.', emoji: '😬', consequence: 'The truth eventually comes out. Your sibling is hurt not only by the broken item but by the lie and the unfair blame.' },
+                    { label: 'Put the headphones back and stay silent, hoping they don’t notice.', points: 0, thinkingType: 'neutral', insight: 'A <strong>passive</strong> choice. Avoiding responsibility might seem easy, but the guilt and fear of being found out can weigh on you. Honesty clears the air.', emoji: '😟', consequence: 'Your sibling notices the damage later and is upset that no one confessed. Trust in the household is shaken.' },
+                ],
+            },
+            {
+                id: 12,
+                title: 'The Social Media Post',
+                text: 'You’re angry at a friend over a misunderstanding. You’ve typed out a post that shares a private, embarrassing story about them, ready to hit “Share.” Your thumb is hovering over the button. What do you do?',
+                choices: [
+                    { label: 'Post it — they deserve to feel how you feel.', points: -5, thinkingType: 'system1', insight: 'A classic <strong>System 1</strong> reaction: acting on raw emotion. Once something is online, it can never be truly erased. This can destroy friendships permanently.', emoji: '💥', consequence: 'Your friend is humiliated. Mutual friends take sides. The conflict escalates, and you regret it almost immediately.' },
+                    { label: 'Delete the draft and talk to your friend privately when you’re calmer.', points: 10, thinkingType: 'system2', insight: 'Outstanding <strong>System 2</strong> self‑regulation. You recognized your anger, stepped back, and chose a constructive path. This is emotional intelligence in action.', emoji: '🧊', consequence: 'You and your friend talk it out. The misunderstanding clears, and your friendship becomes even stronger.' },
+                    { label: 'Save the draft and wait 24 hours before deciding.', points: 10, thinkingType: 'system2', insight: 'Excellent <strong>metacognitive</strong> strategy. You gave your rational brain time to override your emotional impulse. This is a real‑world “pause button” technique.', emoji: '⏳', consequence: 'The next day, you realize the post was a bad idea and delete it forever. You avoid a huge mistake.' },
+                    { label: 'Vaguely post “Some people are so fake” without naming anyone.', points: 0, thinkingType: 'neutral', insight: 'A <strong>passive‑aggressive</strong> move that may seem safer, but it still broadcasts negativity and can fuel drama without solving anything.', emoji: '🤨', consequence: 'Your friend sees the post and suspects it’s about them. The situation becomes more tense and confusing.' },
+                ],
+            }
+        ];
+
+        // ──────────────────────────────────────
+        // GAME STATE (dynamic, based on scenarios array)
+        // ──────────────────────────────────────
+        const gameState = {
+            currentScenarioIndex: 0,
+            totalScenarios: scenarios.length,
+            score: 0,
+            maxPossibleScore: scenarios.length * 10,
+            choicesMade: [],
+            timerSeconds: 25,
+            timerInterval: null,
+            timerRemaining: 25,
+            isTimerActive: false,
+        };
+
+        // ──────────────────────────────────────
+        // DOM REFERENCES
+        // ──────────────────────────────────────
+        const appContainer = document.getElementById('appContainer');
+        const gameHeader = document.getElementById('gameHeader');
+        const progressBarOuter = document.getElementById('progressBarOuter');
+        const timerContainer = document.getElementById('timerContainer');
+        const timerBar = document.getElementById('timerBar');
+        const timerText = document.getElementById('timerText');
+        const progressText = document.getElementById('progressText');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const progressBarInner = document.getElementById('progressBarInner');
+        const overlayContainer = document.getElementById('overlayContainer');
+
+        const screenCover = document.getElementById('screenCover');
+        const screenInstructions = document.getElementById('screenInstructions');
+        const screenScenario = document.getElementById('screenScenario');
+        const screenFinal = document.getElementById('screenFinal');
+
+        const scenarioBadge = document.getElementById('scenarioBadge');
+        const scenarioTitle = document.getElementById('scenarioTitle');
+        const scenarioText = document.getElementById('scenarioText');
+        const choicesContainer = document.getElementById('choicesContainer');
+
+        // ──────────────────────────────────────
+        // SCREEN NAVIGATION
+        // ──────────────────────────────────────
+        function showScreen(screen) {
+            [screenCover, screenInstructions, screenScenario, screenFinal].forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+            appContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function showGameUI(show) {
+            gameHeader.style.display = show ? 'flex' : 'none';
+            progressBarOuter.style.display = show ? 'block' : 'none';
+            timerContainer.style.display = show ? 'block' : 'none';
+            timerText.style.display = show ? 'block' : 'none';
+        }
+
+        // ──────────────────────────────────────
+        // START GAME FLOW
+        // ──────────────────────────────────────
+        function startGame() {
+            showScreen(screenInstructions);
+            showGameUI(false);
+            stopTimer();
+            gameState.score = 0;
+            gameState.currentScenarioIndex = 0;
+            gameState.choicesMade = [];
+            updateScoreDisplay();
+            updateProgressBar();
+        }
+
+        function startScenarios() {
+            showGameUI(true);
+            gameState.currentScenarioIndex = 0;
+            gameState.score = 0;
+            gameState.choicesMade = [];
+            updateScoreDisplay();
+            updateProgressBar();
+            loadScenario(0);
+            showScreen(screenScenario);
+        }
+
+        function showCoverScreen() {
+            stopTimer();
+            showGameUI(false);
+            showScreen(screenCover);
+            overlayContainer.innerHTML = '';
+        }
+
+        // ──────────────────────────────────────
+        // LOAD SCENARIO
+        // ──────────────────────────────────────
+        function loadScenario(index) {
+            if (index >= scenarios.length) {
+                showFinalResults();
+                return;
+            }
+            gameState.currentScenarioIndex = index;
+            const scenario = scenarios[index];
+            scenarioBadge.textContent = `Scenario ${index + 1} of ${gameState.totalScenarios}`;
+            scenarioTitle.textContent = scenario.title;
+            scenarioText.textContent = scenario.text;
+            progressText.textContent = `Scenario ${index + 1} of ${gameState.totalScenarios}`;
+            updateProgressBar();
+
+            const letters = ['A', 'B', 'C', 'D'];
+            choicesContainer.innerHTML = '';
+            scenario.choices.forEach((choice, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.innerHTML = `<span class="choice-letter">${letters[i]}</span>${choice.label}`;
+                btn.addEventListener('click', () => handleChoice(index, i));
+                choicesContainer.appendChild(btn);
+            });
+
+            showScreen(screenScenario);
+            startTimer();
+        }
+
+        // ──────────────────────────────────────
+        // TIMER
+        // ──────────────────────────────────────
+        function startTimer() {
+            stopTimer();
+            gameState.timerRemaining = gameState.timerSeconds;
+            timerBar.style.width = '100%';
+            timerBar.classList.remove('warning', 'danger');
+            timerText.textContent = `⏱ ${gameState.timerRemaining}s`;
+            gameState.isTimerActive = true;
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timerRemaining--;
+                const pct = (gameState.timerRemaining / gameState.timerSeconds) * 100;
+                timerBar.style.width = pct + '%';
+                timerText.textContent = `⏱ ${gameState.timerRemaining}s`;
+
+                if (gameState.timerRemaining <= 7 && gameState.timerRemaining > 4) {
+                    timerBar.classList.add('warning');
+                    timerBar.classList.remove('danger');
+                } else if (gameState.timerRemaining <= 4) {
+                    timerBar.classList.remove('warning');
+                    timerBar.classList.add('danger');
+                }
+
+                if (gameState.timerRemaining <= 0) {
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+            gameState.isTimerActive = false;
+            timerBar.classList.remove('warning', 'danger');
+        }
+
+        function handleTimeout() {
+            stopTimer();
+            const scenario = scenarios[gameState.currentScenarioIndex];
+            const allBtns = choicesContainer.querySelectorAll('.choice-btn');
+            allBtns.forEach(b => b.classList.add('disabled'));
+
+            gameState.choicesMade.push({
+                scenarioTitle: scenario.title,
+                choiceLabel: 'Ran out of time — no decision',
+                points: 0,
+                thinkingType: 'timeout',
+            });
+
+            showConsequenceOverlay(
+                '⏰',
+                'Time\'s Up!',
+                'No Decision',
+                'timeout',
+                'Sometimes not deciding is also a decision. In real life, running out of time can have consequences too. Next time, try to use the <strong>STOP</strong> model more quickly!',
+                0,
+                () => {
+                    loadScenario(gameState.currentScenarioIndex + 1);
+                }
+            );
+        }
+
+        // ──────────────────────────────────────
+        // HANDLE CHOICE
+        // ──────────────────────────────────────
+        function handleChoice(scenarioIndex, choiceIndex) {
+            if (!gameState.isTimerActive) return;
+            stopTimer();
+
+            const scenario = scenarios[scenarioIndex];
+            const choice = scenario.choices[choiceIndex];
+
+            const allBtns = choicesContainer.querySelectorAll('.choice-btn');
+            allBtns.forEach(b => b.classList.add('disabled'));
+
+            gameState.score += choice.points;
+            updateScoreDisplay();
+
+            gameState.choicesMade.push({
+                scenarioTitle: scenario.title,
+                choiceLabel: choice.label,
+                points: choice.points,
+                thinkingType: choice.thinkingType,
+            });
+
+            let labelType = 'neutral';
+            if (choice.thinkingType === 'system1') labelType = 'system1';
+            if (choice.thinkingType === 'system2') labelType = 'system2';
+            if (choice.thinkingType === 'timeout') labelType = 'timeout';
+
+            const labelText = {
+                'system1': '⚡ System 1 – Impulsive',
+                'system2': '🧠 System 2 – Reflective',
+                'neutral': '🤔 Neutral Choice',
+                'timeout': '⏰ Time Out',
+            };
+
+            showConsequenceOverlay(
+                choice.emoji,
+                choice.consequence,
+                labelText[labelType] || 'Choice Made',
+                labelType,
+                choice.insight,
+                choice.points,
+                () => {
+                    loadScenario(scenarioIndex + 1);
+                }
+            );
+        }
+
+        // ──────────────────────────────────────
+        // CONSEQUENCE OVERLAY
+        // ──────────────────────────────────────
+        function showConsequenceOverlay(emoji, consequence, labelText, labelType, insight, points, callback) {
+            const labelClassMap = {
+                'system1': 'label-system1',
+                'system2': 'label-system2',
+                'neutral': 'label-neutral',
+                'timeout': 'label-timeout',
+            };
+            const pointsClass = points > 0 ? 'points-positive' : points < 0 ? 'points-negative' : 'points-zero';
+            const pointsSign = points > 0 ? '+' : '';
+            const pointsColor = points > 0 ? '#1e7a45' : points < 0 ? '#c0392b' : '#888';
+
+            const html = `
+            <div class="overlay-bg" id="overlayBg">
+              <div class="overlay-card">
+                <div class="overlay-emoji">${emoji}</div>
+                <span class="overlay-label ${labelClassMap[labelType] || 'label-neutral'}">${labelText}</span>
+                <p style="font-weight:600;margin:6px 0;color:var(--text);">${consequence}</p>
+                <div class="overlay-insight">💡 <strong>Psychology Insight:</strong> ${insight}</div>
+                <div class="overlay-points ${pointsClass}" style="color:${pointsColor};">
+                  ${pointsSign}${points} points
+                </div>
+                <button class="btn btn-primary" id="overlayContinueBtn">Continue ➜</button>
+              </div>
+            </div>
+          `;
+
+            overlayContainer.innerHTML = html;
+
+            document.getElementById('overlayContinueBtn').addEventListener('click', () => {
+                overlayContainer.innerHTML = '';
+                if (callback) callback();
+            });
+
+            const overlayCard = overlayContainer.querySelector('.overlay-card');
+            if (overlayCard) {
+                overlayCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // ──────────────────────────────────────
+        // FINAL RESULTS
+        // ──────────────────────────────────────
+        function showFinalResults() {
+            stopTimer();
+            showGameUI(false);
+            showScreen(screenFinal);
+
+            const score = gameState.score;
+            const maxScore = gameState.maxPossibleScore;
+            const percentage = Math.round((score / maxScore) * 100);
+            const isWise = percentage >= 70;
+
+            let system2Count = 0;
+            let system1Count = 0;
+            let neutralCount = 0;
+            let timeoutCount = 0;
+            gameState.choicesMade.forEach(c => {
+                if (c.thinkingType === 'system2') system2Count++;
+                else if (c.thinkingType === 'system1') system1Count++;
+                else if (c.thinkingType === 'timeout') timeoutCount++;
+                else neutralCount++;
+            });
+
+            let emoji, title, message;
+            if (isWise && percentage >= 90) {
+                emoji = '🏅';
+                title = 'Outstanding! Wise Decision Maker!';
+                message = 'You demonstrated exceptional reflective thinking. Your System 2 skills are strong — you think before you act!';
+            } else if (isWise) {
+                emoji = '🌟';
+                title = 'Great Job! Wise Decision Maker!';
+                message = 'You made mostly reflective choices. With practice, you can strengthen your decision-making even more!';
+            } else if (percentage >= 40) {
+                emoji = '🤔';
+                title = 'Getting There!';
+                message = 'You showed some good thinking, but a few impulsive choices held you back. Keep practicing the STOP model!';
+            } else {
+                emoji = '📚';
+                title = 'Room to Grow!';
+                message = 'Many of your choices were impulsive. That\'s okay — recognizing this is the first step! Try pausing before deciding next time.';
+            }
+
+            document.getElementById('finalEmoji').textContent = emoji;
+            document.getElementById('finalTitle').textContent = title;
+            document.getElementById('finalScoreText').textContent = `${score} / ${maxScore} pts (${percentage}%)`;
+            document.getElementById('finalMessage').textContent = message;
+
+            document.getElementById('finalBreakdown').innerHTML = `
+            <div class="breakdown-item" style="border-top:3px solid #4caf84;">
+              <div class="breakdown-number" style="color:#1e7a45;">${system2Count}</div>
+              <div class="breakdown-label">🧠 System 2<br>Reflective</div>
+            </div>
+            <div class="breakdown-item" style="border-top:3px solid #e0b65c;">
+              <div class="breakdown-number" style="color:#8a6d20;">${neutralCount}</div>
+              <div class="breakdown-label">🤔 Neutral<br>Choices</div>
+            </div>
+            <div class="breakdown-item" style="border-top:3px solid #e07b6c;">
+              <div class="breakdown-number" style="color:#c0392b;">${system1Count}</div>
+              <div class="breakdown-label">⚡ System 1<br>Impulsive</div>
+            </div>
+            <div class="breakdown-item" style="border-top:3px solid #bbb;">
+              <div class="breakdown-number" style="color:#888;">${timeoutCount}</div>
+              <div class="breakdown-label">⏰ Time<br>Outs</div>
+            </div>
+          `;
+
+            let reviewHTML = '<strong style="font-size:0.9rem;">📋 Scenario Review:</strong>';
+            gameState.choicesMade.forEach((c, i) => {
+                const dotClass = c.thinkingType === 'system2' ? 'dot-green' : c.thinkingType === 'system1' ? 'dot-red' : c.thinkingType === 'timeout' ? 'dot-gray' : 'dot-yellow';
+                const ptsStr = c.points > 0 ? `+${c.points}` : c.points === 0 ? '0' : `${c.points}`;
+                const ptsColor = c.points > 0 ? 'color:#1e7a45;' : c.points < 0 ? 'color:#c0392b;' : 'color:#888;';
+                reviewHTML += `
+              <div class="review-item">
+                <div class="review-dot ${dotClass}"></div>
+                <span style="flex:1;"><strong>#${i+1}:</strong> ${c.scenarioTitle}</span>
+                <span style="font-weight:700;${ptsColor}">${ptsStr} pts</span>
+              </div>`;
+            });
+            document.getElementById('reviewList').innerHTML = reviewHTML;
+
+            document.getElementById('reflectionInput').value = '';
+
+            appContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function restartGame() {
+            const reflection = document.getElementById('reflectionInput').value.trim();
+            if (reflection) {
+                console.log('📝 Player Reflection:', reflection);
+            }
+            stopTimer();
+            overlayContainer.innerHTML = '';
+            gameState.score = 0;
+            gameState.currentScenarioIndex = 0;
+            gameState.choicesMade = [];
+            updateScoreDisplay();
+            updateProgressBar();
+            showGameUI(true);
+            loadScenario(0);
+            showScreen(screenScenario);
+            appContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ──────────────────────────────────────
+        // UI HELPERS
+        // ──────────────────────────────────────
+        function updateScoreDisplay() {
+            scoreDisplay.textContent = `🏆 ${gameState.score} pts`;
+        }
+
+        function updateProgressBar() {
+            const pct = gameState.totalScenarios > 0 ?
+                Math.round((gameState.currentScenarioIndex / gameState.totalScenarios) * 100) :
+                0;
+            progressBarInner.style.width = pct + '%';
+        }
+
+        // ──────────────────────────────────────
+        // INITIALIZATION
+        // ──────────────────────────────────────
+        function init() {
+            showScreen(screenCover);
+            showGameUI(false);
+            overlayContainer.innerHTML = '';
+            gameState.score = 0;
+            gameState.currentScenarioIndex = 0;
+            gameState.choicesMade = [];
+            updateScoreDisplay();
+            updateProgressBar();
+        }
+
+        init();
+
+        console.log('🧠 "You Choose: The Decision Game" is ready!');
+        console.log(`📋 ${scenarios.length} scenarios loaded. Target age: 10-12 years | Playtime: ~8-10 minutes`);
+        console.log('🎯 Goal: Score 70%+ to become a Wise Decision Maker');
+        console.log('💡 Features: STOP model, System 1/2 feedback, timer, metacognition reflection');
+    </script>
+</body>
+</html>
